@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Version Maker</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body{font-family:Arial;background:#f4f4f5;padding:20px;max-width:600px;margin:auto}
+h1{text-align:center}
+.card{background:white;padding:16px;border-radius:12px;box-shadow:0 2px 8px #0001;margin-bottom:12px}
+input,textarea{width:100%;padding:10px;margin:6px 0;border:1px solid #ddd;border-radius:8px;box-sizing:border-box}
+button{width:100%;padding:12px;background:black;color:white;border:none;border-radius:8px;font-size:16px;cursor:pointer}
+.ver{border-left:4px solid black;padding-left:12px;margin:12px 0}
+small{color:#666}
+</style>
+</head>
+<body>
+<h1>✨ Version Maker</h1>
+<div class="card">
+<input id="name" placeholder="Project Name - ex: My App">
+<input id="version" placeholder="Version - ex: 1.0.0">
+<textarea id="changes" placeholder="What changed in this version?"></textarea>
+<button onclick="addVersion()">Create Version +</button>
+</div>
+<div id="list"></div>
+<script>
+let versions = JSON.parse(localStorage.getItem('versions')||'[]');
+function show(){
+  document.getElementById('list').innerHTML = versions.map(v=>`
+  <div class="card ver"><b>${v.name} - v${v.version}</b><br><small>${v.date}</small><p>${v.changes}</p></div>`).reverse().join('') || '<p style="text-align:center;color:#888">No versions yet. Create your first one above.</p>';
+}
+function addVersion(){
+  let name=document.getElementById('name').value||'My Project';
+  let version=document.getElementById('version').value||'1.0.0';
+  let changes=document.getElementById('changes').value||'First release';
+  versions.push({name,version,changes,date:new Date().toLocaleString()});
+  localStorage.setItem('versions',JSON.stringify(versions));
+  document.getElementById('changes').value='';
+  show();
+}
+show();
+</script>
+</body>
+</html>
