@@ -23,21 +23,27 @@ small{color:#666}
 </div>
 <div id="list"></div>
 <script>
-let versions = JSON.parse(localStorage.getItem('versions')||'[]');
-function show(){
-  document.getElementById('list').innerHTML = versions.map(v=>`
-  <div class="card ver"><b>${v.name} - v${v.version}</b><br><small>${v.date}</small><p>${v.changes}</p></div>`).reverse().join('') || '<p style="text-align:center;color:#888">No versions yet. Create your first one above.</p>';
-}
-function addVersion(){
-  let name=document.getElementById('name').value||'My Project';
-  let version=document.getElementById('version').value||'1.0.0';
-  let changes=document.getElementById('changes').value||'First release';
-  versions.push({name,version,changes,date:new Date().toLocaleString()});
-  localStorage.setItem('versions',JSON.stringify(versions));
-  document.getElementById('changes').value='';
+let versions = [];
+async function load(){
+  try{ versions = await (await fetch('/api/versions')).json(); }catch(e){ versions = []; }
   show();
 }
-show();
+function show(){
+  document.getElementById('list').innerHTML = versions.map(v=>`
+  <div class="card ver" onclick="delVersion('${v.id}')"><b>${v.project_name} - v${v.version}</b><br><small>${new Date(v.created_at).toLocaleString()}</small><p>${v.changes}</p></div>`).join('');
+}
+async function addVersion(){
+  let project_name=document.getElementById('name').value||'My Project';
+  let version=document.getElementById('version').value||'1.0.0';
+  let changes=document.getElementById('changes').value||'No changes';
+  await fetch('/api/versions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({project_name,version,changes})});
+  document.getElementById('changes').value='';
+  load();
+}
+async function delVersion(id){
+  if(!confirm('Delete this version?')) return;
+  await fetch('/api/versions?id='+id,{method:'DELETE'});
+  load();
+}
+load();
 </script>
-</body>
-</html>
